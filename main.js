@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const loadWisdom = async () => {
         try {
-            const response = await fetch('/GuruOrigTxt.md');
+            const response = await fetch('./public/GuruOrigTxt.md');
             const markdown = await response.text();
 
             // Convert markdown to HTML
