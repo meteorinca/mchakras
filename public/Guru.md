@@ -3,8 +3,7 @@ Sacral: Flow like water. Your creativity is a sacred gift. I am creative.
 Solar Plexus: The sun within you shines bright. You are powerful. I am capable.
 Heart: Love is the only reality. Open your heart to the infinite. I am loved.
 Throat: Speak your truth with kindness. Your voice matters. I am expressive.
-Third Eye: See beyond the veil. Your intuition is your compass. I am wise.
-Crown: You are one with the cosmos. Divine light flows through you. I am divine.
+ALL is well in the Cosmos.
 The breath is the bridge between the body and the soul.
 Find stillness in the center of the storm.
 The universe is not outside of you. Look within.
@@ -29,7 +28,6 @@ A quiet mind hears the whispers of truth.
 You are enough, exactly as you are.
 Joy is your natural state.
 Peace is a Choice.
-Choose MoeMentum.
 The Guru is within.
 Wait, watch, and wonder.
 The journey of a thousand steps begins with breath.
