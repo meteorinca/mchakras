@@ -23,7 +23,45 @@
 
         <div id="overlay"></div>
 
+        <!-- Top-right action buttons -->
+        <div id="top-actions">
+            <button id="gong-btn" title="Play Gong">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+            </button>
+            <button id="mic-btn" title="Microphone (Coming Soon)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="23" />
+                    <line x1="8" y1="23" x2="16" y2="23" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Gong audio element -->
+        <audio id="gong-audio" src="./gong.mp3" preload="auto"></audio>
+
         <div id="wisdom-wrapper" class="hidden">
+            <!-- Chakra SVG overlay that fades in -->
+            <div id="chakra-svg-container">
+                <img id="chakra-svg" src="./Chakra.svg" alt="Chakra alignment">
+            </div>
+
+            <!-- Chakra glow orbs that appear as you scroll -->
+            <div id="chakra-glows">
+                <div class="chakra-glow" data-chakra="crown" id="glow-crown"></div>
+                <div class="chakra-glow" data-chakra="third-eye" id="glow-third-eye"></div>
+                <div class="chakra-glow" data-chakra="throat" id="glow-throat"></div>
+                <div class="chakra-glow" data-chakra="heart" id="glow-heart"></div>
+                <div class="chakra-glow" data-chakra="solar" id="glow-solar"></div>
+                <div class="chakra-glow" data-chakra="sacral" id="glow-sacral"></div>
+                <div class="chakra-glow" data-chakra="root" id="glow-root"></div>
+            </div>
+
             <div id="wisdom-content"></div>
         </div>
 
