@@ -46,23 +46,28 @@
         <audio id="gong-audio" src="./gong.mp3" preload="auto"></audio>
 
         <div id="wisdom-wrapper" class="hidden">
-            <!-- Chakra SVG overlay that fades in -->
-            <div id="chakra-svg-container">
-                <img id="chakra-svg" src="./Chakra.svg" alt="Chakra alignment">
+
+            <!-- LEFT: Fixed Chakra SVG + glow orbs -->
+            <div id="chakra-panel">
+                <div id="chakra-svg-container">
+                    <img id="chakra-svg" src="./Chakra.svg" alt="Chakra alignment">
+
+                    <!-- Glow orbs positioned over the SVG body -->
+                    <div class="chakra-glow" data-chakra="crown" id="glow-crown"></div>
+                    <div class="chakra-glow" data-chakra="third-eye" id="glow-third-eye"></div>
+                    <div class="chakra-glow" data-chakra="throat" id="glow-throat"></div>
+                    <div class="chakra-glow" data-chakra="heart" id="glow-heart"></div>
+                    <div class="chakra-glow" data-chakra="solar" id="glow-solar"></div>
+                    <div class="chakra-glow" data-chakra="sacral" id="glow-sacral"></div>
+                    <div class="chakra-glow" data-chakra="root" id="glow-root"></div>
+                </div>
             </div>
 
-            <!-- Chakra glow orbs that appear as you scroll -->
-            <div id="chakra-glows">
-                <div class="chakra-glow" data-chakra="crown" id="glow-crown"></div>
-                <div class="chakra-glow" data-chakra="third-eye" id="glow-third-eye"></div>
-                <div class="chakra-glow" data-chakra="throat" id="glow-throat"></div>
-                <div class="chakra-glow" data-chakra="heart" id="glow-heart"></div>
-                <div class="chakra-glow" data-chakra="solar" id="glow-solar"></div>
-                <div class="chakra-glow" data-chakra="sacral" id="glow-sacral"></div>
-                <div class="chakra-glow" data-chakra="root" id="glow-root"></div>
+            <!-- RIGHT: Scrollable wisdom text -->
+            <div id="wisdom-scroll-area">
+                <div id="wisdom-content"></div>
             </div>
 
-            <div id="wisdom-content"></div>
         </div>
 
         <button id="show-text-btn">Show Wisdom</button>

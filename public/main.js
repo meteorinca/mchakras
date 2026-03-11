@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const showTextBtn = document.getElementById('show-text-btn');
     const wisdomWrapper = document.getElementById('wisdom-wrapper');
     const wisdomContent = document.getElementById('wisdom-content');
+    const wisdomScrollArea = document.getElementById('wisdom-scroll-area');
     const gongBtn = document.getElementById('gong-btn');
     const gongAudio = document.getElementById('gong-audio');
     const micBtn = document.getElementById('mic-btn');
@@ -51,25 +52,24 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===== MIC BUTTON (placeholder) =====
     if (micBtn) {
         micBtn.addEventListener('click', () => {
-            // Future microphone feature
             console.log('Mic feature coming soon');
         });
     }
 
-    // ===== CHAKRA DATA (bottom to top, matching the image) =====
+    // ===== CHAKRA DATA — bottom to top, matching the reference image =====
     const chakraOrder = [
-        { id: 'root', name: 'Earth Chakra', keyword: 'Earth Chakra' },
-        { id: 'sacral', name: 'Water Chakra', keyword: 'Water Chakra' },
-        { id: 'solar', name: 'Fire Chakra', keyword: 'Fire Chakra' },
-        { id: 'heart', name: 'Air Chakra', keyword: 'Air Chakra' },
-        { id: 'throat', name: 'Sound Chakra', keyword: 'Sound Chakra' },
-        { id: 'third-eye', name: 'Light Chakra', keyword: 'Light Chakra' },
-        { id: 'crown', name: 'Thought Chakra', keyword: 'Thought Chakra' },
+        { id: 'root',      keyword: 'Earth Chakra' },
+        { id: 'sacral',    keyword: 'Water Chakra' },
+        { id: 'solar',     keyword: 'Fire Chakra' },
+        { id: 'heart',     keyword: 'Air Chakra' },
+        { id: 'throat',    keyword: 'Sound Chakra' },
+        { id: 'third-eye', keyword: 'Light Chakra' },
+        { id: 'crown',     keyword: 'Thought Chakra' },
     ];
 
     // ===== WISDOM TEXT LOGIC =====
     let isWisdomLoaded = false;
-    let chakraSections = []; // store {element, chakraId} for scroll tracking
+    let chakraSections = []; // { element, chakraId }
 
     const loadWisdom = async () => {
         try {
@@ -78,13 +78,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const html = marked.parse(markdown);
             wisdomContent.innerHTML = html;
 
-            // Scan paragraphs and tag them with their chakra section
+            // Tag paragraphs with their chakra
             tagChakraSections();
 
-            // Prepare elements for staggered reveal
+            // Staggered reveal timing
             const elements = wisdomContent.querySelectorAll('p, h1, h2, h3, li');
             elements.forEach((el, index) => {
-                el.style.transitionDelay = `${index * 0.12}s`;
+                el.style.transitionDelay = `${index * 0.1}s`;
             });
 
             isWisdomLoaded = true;
@@ -96,8 +96,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /**
-     * Tag each paragraph/element with a data-chakra attribute based on content.
-     * This allows scroll tracking to light up the right glow.
+     * Tag each paragraph with a data-chakra-section attribute.
+     * Once a paragraph mentions a chakra keyword, all following paragraphs
+     * belong to that chakra until a new one is mentioned.
      */
     const tagChakraSections = () => {
         chakraSections = [];
@@ -107,7 +108,6 @@ document.addEventListener('DOMContentLoaded', () => {
         allEls.forEach(el => {
             const text = el.textContent;
 
-            // Check if this paragraph mentions a specific chakra
             for (const chakra of chakraOrder) {
                 if (text.includes(chakra.keyword)) {
                     currentChakra = chakra.id;
@@ -129,25 +129,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (video) video.pause();
 
-        // Trigger reveal after a tiny delay for transitions to catch up
+        // Trigger reveal animation
         setTimeout(() => {
             elements.forEach(el => el.classList.add('reveal'));
         }, 50);
 
-        // Start scroll listener for chakra glows
-        wisdomWrapper.addEventListener('scroll', onWisdomScroll);
-        // Trigger once immediately
-        setTimeout(onWisdomScroll, 300);
+        // Scroll listener on the right panel
+        if (wisdomScrollArea) {
+            wisdomScrollArea.addEventListener('scroll', onWisdomScroll);
+            // Fire once after initial render
+            setTimeout(onWisdomScroll, 400);
+        }
     };
 
     const hideWisdom = () => {
         const elements = wisdomContent.querySelectorAll('p, h1, h2, h3, li');
-        elements.forEach(el => el.classList.remove('reveal'));
+        elements.forEach(el => {
+            el.classList.remove('reveal');
+            el.classList.remove('chakra-active');
+        });
 
         // Deactivate all glows
         document.querySelectorAll('.chakra-glow').forEach(g => g.classList.remove('active'));
 
-        wisdomWrapper.removeEventListener('scroll', onWisdomScroll);
+        if (wisdomScrollArea) {
+            wisdomScrollArea.removeEventListener('scroll', onWisdomScroll);
+        }
 
         setTimeout(() => {
             wisdomWrapper.classList.add('hidden');
@@ -157,44 +164,47 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // ===== SCROLL-BASED CHAKRA GLOW ACTIVATION =====
-    const onWisdomScroll = () => {
-        const wrapperRect = wisdomWrapper.getBoundingClientRect();
-        const viewportMid = wrapperRect.top + wrapperRect.height * 0.5;
+    // As the user scrolls through the text, when a chakra section enters
+    // the viewport it lights up the corresponding glow on the SVG.
+    // Glows stay lit cumulatively (once reached, they remain on).
 
-        // For each chakra section element, check if it's visible
-        let activeChakras = new Set();
+    const activatedChakras = new Set();
+
+    const onWisdomScroll = () => {
+        if (!wisdomScrollArea) return;
+
+        const scrollRect = wisdomScrollArea.getBoundingClientRect();
+        const triggerLine = scrollRect.top + scrollRect.height * 0.55;
+
+        // Remove old active highlights from text
+        document.querySelectorAll('.chakra-active').forEach(el =>
+            el.classList.remove('chakra-active')
+        );
+
+        let currentActive = null;
 
         chakraSections.forEach(({ element, chakraId }) => {
             const rect = element.getBoundingClientRect();
-            const elMid = rect.top + rect.height * 0.5;
 
-            // If element is in the upper half of the viewport, its chakra is "active"
-            if (rect.top < viewportMid && rect.bottom > wrapperRect.top) {
-                activeChakras.add(chakraId);
+            // Has this section been scrolled past the trigger line?
+            if (rect.top < triggerLine) {
+                activatedChakras.add(chakraId);
+                currentActive = chakraId;
             }
         });
 
-        // Also keep previously activated chakras lit (cumulative glow)
-        // Once you've scrolled past a chakra, it stays gently lit
-        chakraOrder.forEach(chakra => {
-            const glowEl = document.getElementById(`glow-${chakra.id}`);
-            if (!glowEl) return;
-
-            // Check if any section for this chakra has been scrolled past
-            const sections = chakraSections.filter(s => s.chakraId === chakra.id);
-            let hasBeenReached = false;
-
-            sections.forEach(({ element }) => {
-                const rect = element.getBoundingClientRect();
-                if (rect.top < viewportMid + 100) {
-                    hasBeenReached = true;
-                }
-            });
-
-            if (hasBeenReached) {
-                glowEl.classList.add('active');
-            }
+        // Light up all activated glows (cumulative)
+        activatedChakras.forEach(id => {
+            const glow = document.getElementById(`glow-${id}`);
+            if (glow) glow.classList.add('active');
         });
+
+        // Highlight the current section in the text
+        if (currentActive) {
+            chakraSections
+                .filter(s => s.chakraId === currentActive)
+                .forEach(s => s.element.classList.add('chakra-active'));
+        }
     };
 
     // ===== BUTTON EVENT =====
@@ -202,15 +212,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isWisdomLoaded) {
             loadWisdom();
         } else if (wisdomWrapper.classList.contains('hidden')) {
+            // Reset glow state for re-entry
+            activatedChakras.clear();
+            document.querySelectorAll('.chakra-glow').forEach(g => g.classList.remove('active'));
+            if (wisdomScrollArea) wisdomScrollArea.scrollTop = 0;
             revealWisdom();
         } else {
             hideWisdom();
         }
     });
 
-    // Close wisdom on wrapper click (if clicked outside content)
+    // Close wisdom on wrapper click (outside text area)
     wisdomWrapper.addEventListener('click', (e) => {
-        if (e.target === wisdomWrapper) {
+        if (e.target === wisdomWrapper || e.target.id === 'chakra-panel') {
             hideWisdom();
         }
     });
