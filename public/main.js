@@ -228,4 +228,188 @@ document.addEventListener('DOMContentLoaded', () => {
             hideWisdom();
         }
     });
+
+    // =================================================================
+    //  GUIDED MEDITATION FEATURE
+    // =================================================================
+
+    const medBtn = document.getElementById('meditation-btn');
+    const medWrapper = document.getElementById('meditation-wrapper');
+    const medReadBtn = document.getElementById('med-read-btn');
+    const medListenBtn = document.getElementById('med-listen-btn');
+    const medTextArea = document.getElementById('med-text-area');
+    const medTextContent = document.getElementById('med-text-content');
+    const medAudioPlayer = document.getElementById('med-audio-player');
+    const medAudio = document.getElementById('med-audio');
+    const medPlayPause = document.getElementById('med-play-pause');
+    const medIconPlay = document.getElementById('med-icon-play');
+    const medIconPause = document.getElementById('med-icon-pause');
+    const medSeek = document.getElementById('med-seek');
+    const medProgressFill = document.getElementById('med-progress-fill');
+    const medTimeCurrent = document.getElementById('med-time-current');
+    const medTimeTotal = document.getElementById('med-time-total');
+    const medVolume = document.getElementById('med-volume');
+
+    let isMedOpen = false;
+    let isMedTextLoaded = false;
+    let medRevealTimers = [];
+
+    // --- Helpers ---
+    const fmtTime = (s) => {
+        if (isNaN(s)) return '0:00';
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60).toString().padStart(2, '0');
+        return `${m}:${sec}`;
+    };
+
+    // --- Open / Close Meditation Overlay ---
+    const openMeditation = () => {
+        isMedOpen = true;
+        medWrapper.classList.remove('hidden');
+        medBtn.textContent = 'Close Meditation';
+        if (video) video.pause();
+
+        // Reset animations so they replay each time opened
+        const medTitle = document.getElementById('med-title');
+        const medGuidance = document.getElementById('med-pre-guidance');
+        const medActions = document.getElementById('med-actions');
+        [medTitle, medGuidance, medActions].forEach(el => {
+            if (el) {
+                el.style.animation = 'none';
+                // force reflow
+                void el.offsetWidth;
+                el.style.animation = '';
+            }
+        });
+    };
+
+    const closeMeditation = () => {
+        isMedOpen = false;
+        medWrapper.classList.add('hidden');
+        medBtn.textContent = 'Guided Meditation';
+
+        // Pause audio if playing
+        if (medAudio && !medAudio.paused) {
+            medAudio.pause();
+            medIconPlay.style.display = '';
+            medIconPause.style.display = 'none';
+        }
+
+        // Clear any running reveal timers
+        medRevealTimers.forEach(t => clearTimeout(t));
+        medRevealTimers = [];
+
+        if (video) video.play();
+    };
+
+    medBtn.addEventListener('click', () => {
+        // If wisdom overlay is open, close it first
+        if (!wisdomWrapper.classList.contains('hidden')) {
+            hideWisdom();
+        }
+        if (isMedOpen) {
+            closeMeditation();
+        } else {
+            openMeditation();
+        }
+    });
+
+    // Close on background click
+    medWrapper.addEventListener('click', (e) => {
+        if (e.target === medWrapper) {
+            closeMeditation();
+        }
+    });
+
+    // --- "Read Guided Meditation Text" ---
+    medReadBtn.addEventListener('click', async () => {
+        if (!isMedTextLoaded) {
+            try {
+                const res = await fetch('./GuidedMed.md');
+                const md = await res.text();
+                const html = marked.parse(md);
+                medTextContent.innerHTML = html;
+                isMedTextLoaded = true;
+            } catch (err) {
+                console.error('Failed to load GuidedMed.md:', err);
+                medTextContent.innerHTML = '<p>Could not load meditation text. Please try again.</p>';
+            }
+        }
+
+        // Show the text area
+        medTextArea.classList.remove('hidden');
+
+        // Staggered slow reveal of paragraphs
+        const paragraphs = medTextContent.querySelectorAll('p');
+        medRevealTimers.forEach(t => clearTimeout(t));
+        medRevealTimers = [];
+
+        paragraphs.forEach((p, i) => {
+            p.classList.remove('med-reveal');
+            const timer = setTimeout(() => {
+                p.classList.add('med-reveal');
+            }, 600 + i * 2200);       // 2.2 s between each paragraph
+            medRevealTimers.push(timer);
+        });
+
+        // Scroll the text into view
+        setTimeout(() => {
+            medTextArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 300);
+    });
+
+    // --- "Listen to Alan Watts" ---
+    medListenBtn.addEventListener('click', () => {
+        medAudioPlayer.classList.remove('hidden');
+        medAudioPlayer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    // --- Audio Player Controls ---
+    if (medAudio) {
+        // Set volume
+        medAudio.volume = parseFloat(medVolume.value);
+
+        // Duration available
+        medAudio.addEventListener('loadedmetadata', () => {
+            medTimeTotal.textContent = fmtTime(medAudio.duration);
+            medSeek.max = medAudio.duration;
+        });
+
+        // Time update → move progress bar
+        medAudio.addEventListener('timeupdate', () => {
+            if (!medAudio.duration) return;
+            const pct = (medAudio.currentTime / medAudio.duration) * 100;
+            medProgressFill.style.width = pct + '%';
+            medSeek.value = medAudio.currentTime;
+            medTimeCurrent.textContent = fmtTime(medAudio.currentTime);
+        });
+
+        // Play / Pause
+        medPlayPause.addEventListener('click', () => {
+            if (medAudio.paused) {
+                medAudio.play().catch(err => console.log('Audio play failed:', err));
+                medIconPlay.style.display = 'none';
+                medIconPause.style.display = '';
+            } else {
+                medAudio.pause();
+                medIconPlay.style.display = '';
+                medIconPause.style.display = 'none';
+            }
+        });
+
+        medAudio.addEventListener('ended', () => {
+            medIconPlay.style.display = '';
+            medIconPause.style.display = 'none';
+        });
+
+        // Seek
+        medSeek.addEventListener('input', () => {
+            medAudio.currentTime = medSeek.value;
+        });
+
+        // Volume
+        medVolume.addEventListener('input', () => {
+            medAudio.volume = medVolume.value;
+        });
+    }
 });

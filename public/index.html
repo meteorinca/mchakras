@@ -71,6 +71,78 @@
         </div>
 
         <button id="show-text-btn">Show Wisdom</button>
+        <button id="meditation-btn">Guided Meditation</button>
+
+        <!-- ===== GUIDED MEDITATION OVERLAY ===== -->
+        <div id="meditation-wrapper" class="hidden">
+            <div id="meditation-content">
+                <h1 id="med-title">Guided Meditation Session</h1>
+
+                <div id="med-pre-guidance">
+                    <h2>Pre‑Presence Guidance</h2>
+                    <ul>
+                        <li>Any position works — but Guru's <em>lotus posture</em> has been shown to be the best</li>
+                        <li>Beads (Rosary) — to get halfway around the rosary is about <strong>40 minutes</strong> (human legs get stiff after)</li>
+                        <li>Incense or any good smell regularly infused while in meditation</li>
+                    </ul>
+                </div>
+
+                <div id="med-actions">
+                    <button id="med-read-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                        Read Guided Meditation Text
+                    </button>
+                    <button id="med-listen-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18V5l12-2v13"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <circle cx="18" cy="16" r="3"/>
+                        </svg>
+                        Listen to Alan Watts Guided Meditation Audio <span class="med-duration">[30 min]</span>
+                    </button>
+                </div>
+
+                <!-- Scrollable text area (hidden until Read button clicked) -->
+                <div id="med-text-area" class="hidden">
+                    <div id="med-text-content"></div>
+                </div>
+
+                <!-- Custom audio player (hidden until Listen button clicked) -->
+                <div id="med-audio-player" class="hidden">
+                    <div id="med-player-title">Alan Watts — Guided Meditation</div>
+                    <div id="med-player-controls">
+                        <button id="med-play-pause" title="Play / Pause">
+                            <svg id="med-icon-play" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                            <svg id="med-icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+                                <rect x="6" y="4" width="4" height="16"/>
+                                <rect x="14" y="4" width="4" height="16"/>
+                            </svg>
+                        </button>
+                        <span id="med-time-current">0:00</span>
+                        <div id="med-progress-bar">
+                            <div id="med-progress-fill"></div>
+                            <input type="range" id="med-seek" min="0" max="100" value="0" step="0.1">
+                        </div>
+                        <span id="med-time-total">0:00</span>
+                        <div id="med-volume-wrap">
+                            <svg id="med-vol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            </svg>
+                            <input type="range" id="med-volume" min="0" max="1" value="0.7" step="0.01">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <audio id="med-audio" preload="metadata" src="./AlanWattsGuidedMeditation.mp3"></audio>
     </div>
     <script type="module" src="./main.js"></script>
 </body>
