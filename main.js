@@ -63,7 +63,54 @@ document.addEventListener('DOMContentLoaded', () => {
         // Trigger reveal after a tiny delay for transitions to catch up
         setTimeout(() => {
             elements.forEach(el => el.classList.add('reveal'));
+            initScrollTracking();
         }, 50);
+    };
+
+    const initScrollTracking = () => {
+        const chakraPoints = document.querySelectorAll('.chakra-point');
+        const silhouette = document.getElementById('silhouette');
+
+        const updateVisualization = () => {
+            const wrapperHeight = wisdomWrapper.clientHeight;
+            const scrollPosition = wisdomWrapper.scrollTop;
+            const scrollTotal = wisdomWrapper.scrollHeight - wrapperHeight;
+            const scrollPercent = scrollPosition / scrollTotal;
+
+            // Fade in silhouette as user scrolls
+            silhouette.style.opacity = 0.15 + (scrollPercent * 0.45);
+
+            // Check content visibility for chakras
+            const sections = wisdomContent.querySelectorAll('p');
+            let activeChakra = null;
+
+            sections.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                const text = section.innerText.toLowerCase();
+
+                // If section is roughly in the middle of the viewport
+                if (rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.3) {
+                    if (text.includes('earth chakra') || text.includes('muladhara')) activeChakra = 'root';
+                    else if (text.includes('water chakra') || text.includes('svadhishthana')) activeChakra = 'sacral';
+                    else if (text.includes('fire chakra') || text.includes('manipura')) activeChakra = 'plexus';
+                    else if (text.includes('air chakra') || text.includes('anahata')) activeChakra = 'heart';
+                    else if (text.includes('sound chakra') || text.includes('vishuddha')) activeChakra = 'throat';
+                    else if (text.includes('light chakra') || text.includes('anja')) activeChakra = 'third-eye';
+                    else if (text.includes('thought chakra') || text.includes('sahasrara')) activeChakra = 'crown';
+                }
+            });
+
+            chakraPoints.forEach(point => {
+                if (point.dataset.chakra === activeChakra) {
+                    point.classList.add('active');
+                } else {
+                    point.classList.remove('active');
+                }
+            });
+        };
+
+        wisdomWrapper.addEventListener('scroll', updateVisualization);
+        updateVisualization(); // Initial call
     };
 
     const hideWisdom = () => {
